@@ -28,6 +28,7 @@ func registry() []Section {
 				{"ctrl+r", []string{"ctrl+r"}, "refresh commit log", ""},
 				{"D", []string{"D"}, "cycle diff view (zen ↔ unified)", "D"},
 				{"H", []string{"H"}, "toggle hunk list strip", "H"},
+				{"W", []string{"W"}, "working tree scan (read-only; st is index then worktree, · is the clean side)", "W"},
 				{"[/]", []string{"[", "]"}, "zen context · or hunk prev/next when H on", ""},
 				{"w", []string{"w"}, "toggle diff soft-wrap", "w"},
 				{"q / ctrl+c", []string{"q", "ctrl+c"}, "quit", "q"},
@@ -67,6 +68,19 @@ func registry() []Section {
 				{"/", []string{"/"}, "filter current column", "/"},
 				{"enter", []string{"enter"}, "open files for commit", "enter"},
 				{"+", []string{"+"}, "load older commits when the log is capped", "+"},
+			},
+		},
+		{
+			Title: "Worktree (W)",
+			Items: []Binding{
+				{"W", []string{"W"}, "open or reload the working tree", "W"},
+				{"j/k", []string{"j", "k"}, "move between changed files", ""},
+				{"h/l", []string{"h", "l"}, "previous / next column", "h/l"},
+				{"o", []string{"o"}, "cycle sort on current column", "o"},
+				{"/", []string{"/"}, "filter current column", "/"},
+				{"enter", []string{"enter"}, "open path history at HEAD", "enter"},
+				{"b", []string{"b"}, "blame file at HEAD", "b"},
+				{"esc", []string{"esc"}, "back to the previous view", "esc"},
 			},
 		},
 		{
@@ -189,6 +203,7 @@ func registry() []Section {
 				{"tree", nil, "file tree sidebar (alt+b) — path on-ramp", ""},
 				{"commits", nil, "repository log (start)", ""},
 				{"files", nil, "paths changed in the selected commit", ""},
+				{"worktree", nil, "read-only scan of staged, unstaged, and untracked files (W)", ""},
 				{"history", nil, "git log --follow for a path", ""},
 				{"blame", nil, "line archaeology grid", ""},
 				{"evolve", nil, "line provenance stack from blame (F)", ""},
@@ -237,6 +252,8 @@ func statusHintList(main MainView, explorerOpen bool) []string {
 		return append([]string{"j/k"}, append(hintsForSection("Commit grid"), "gb", "gr", "D", "w", "tab", "alt+b", "ctrl+p", "?", "esc", "q")...)
 	case MainFiles:
 		return append([]string{"j/k"}, append(hintsForSection("Files grid"), "gb", "gr", "D", "w", "tab", "alt+b", "ctrl+p", "?", "esc", "q")...)
+	case MainWorktree:
+		return append([]string{"j/k"}, append(hintsForSection("Worktree (W)"), "D", "w", "tab", "alt+b", "ctrl+p", "?", "esc", "q")...)
 	case MainHistory:
 		return append([]string{"j/k"}, append(hintsForSection("History grid"), "+", "gb", "D", "w", "tab", "alt+b", "ctrl+p", "?", "esc", "q")...)
 	case MainBlame:

@@ -154,6 +154,9 @@ func (m *Model) loadMoreHits(extra int) tea.Cmd {
 }
 
 func (m *Model) requestHistory(path string) tea.Cmd {
+	if m.main != MainHistory {
+		m.historyFrom = m.main
+	}
 	m.historyPath = path
 	m.loadingHistory = true
 	if !m.historyExtending && !m.restoreAfterHistory {

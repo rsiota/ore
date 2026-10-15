@@ -12,7 +12,7 @@ go run ./cmd/ore /path/to/repo
 go run ./cmd/ore -C /path/to/repo
 ```
 
-**Keys:** `ctrl+p` palette · `alt+b` file tree · `tab` / `shift+tab` cycle panes · `ctrl+h/l` pane left/right · `m` bookmark · `g m` / `ctrl+g` bookmarks · `H` hunks · `p`/`c`/`u` DAG hops · `+` / `:more` older commits / history / pickaxe · `D` zen/unified diff · `w` wrap · `[`/`]` zen context · `alt+h/l` resize panes · `:` commands · `g r` relations · `?` help · `/` filter · `Enter` open · `b` blame · `f` follow · `F` evolve · `esc` back · `q` quit
+**Keys:** `ctrl+p` palette · `alt+b` file tree · `tab` / `shift+tab` cycle panes · `ctrl+h/l` pane left/right · `m` bookmark · `g m` / `ctrl+g` bookmarks · `H` hunks · `W` worktree · `p`/`c`/`u` DAG hops · `+` / `:more` older commits / history / pickaxe · `D` zen/unified diff · `w` wrap · `[`/`]` zen context · `alt+h/l` resize panes · `:` commands · `g r` relations · `?` help · `/` filter · `Enter` open · `b` blame · `f` follow · `F` evolve · `esc` back · `q` quit
 
 **Commit grid:** soft graph · `h`/`l` columns · `o` cycle sort · `/` filters the active column
 
@@ -35,6 +35,7 @@ Commit grid is columnar (sort + column-scoped `/`). Ex commands (`:blame`, `:his
 | `:goto <hash>` | Jump to commit (prefix match) |
 | `:tree` / `:sidebar` | Toggle the file tree sidebar (`alt+b`) |
 | `:hunks` | Toggle the bottom hunk list strip |
+| `:worktree` / `:wt` | Read-only scan of the working tree (staged, unstaged, untracked) |
 | `:more [count]` | Load older commits, history, or pickaxe/couple/authors hits |
 | `:bookmark [name]` | Bookmark the current view |
 | `:bookmarks [clear]` | Toggle bookmarks panel (or clear all) |

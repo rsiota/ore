@@ -19,7 +19,7 @@ type State struct {
 	// ViewRev is the read-only log tip (branch/ref); empty = worktree HEAD.
 	ViewRev string `json:"view_rev,omitempty"`
 
-	// Main is commits | files | history | blame.
+	// Main is commits | files | history | blame | worktree | pickaxe | couple | authors | evolve.
 	Main string `json:"main,omitempty"`
 
 	// Commit is the selected commit hash (files parent / history row / log cursor).

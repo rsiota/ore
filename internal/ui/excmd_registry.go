@@ -151,6 +151,14 @@ func exCommands() []exCmdSpec {
 			},
 		},
 		{
+			verbs: []string{"worktree", "wt"},
+			desc:  "scan the working tree (read-only; no stage or commit)",
+			usage: ":worktree",
+			run: func(m *Model, _ []string) tea.Cmd {
+				return m.enterWorktree()
+			},
+		},
+		{
 			verbs: []string{"tree", "sidebar"},
 			desc:  "toggle the file tree sidebar",
 			usage: ":tree",

@@ -288,6 +288,8 @@ func (m Model) mainGrid(width, height int) Grid {
 	switch m.main {
 	case MainFiles:
 		return m.filesGrid(width, height)
+	case MainWorktree:
+		return m.workGrid(width, height)
 	case MainHistory:
 		return m.historyGrid(width, height)
 	case MainBlame:
@@ -305,6 +307,8 @@ func (m *Model) applyMainCol(col int) tea.Cmd {
 	switch m.main {
 	case MainFiles:
 		m.fileCol = col
+	case MainWorktree:
+		m.workCol = col
 	case MainHistory:
 		m.historyCol = col
 	case MainBlame:
@@ -328,6 +332,11 @@ func (m *Model) applyMainCell(row, col int) tea.Cmd {
 		m.fileCursor = row
 		m.fileCol = col
 		m.ensureFileVisible()
+	case MainWorktree:
+		rowChanged = row != m.workCursor
+		m.workCursor = row
+		m.workCol = col
+		m.ensureWorkVisible()
 	case MainHistory:
 		rowChanged = row != m.historyCursor
 		m.historyCursor = row

@@ -131,6 +131,7 @@ North star: make **line → previous versions → co-changed regions → authors
 11. [x] **Honest scale** — commit window `500/N` + `:more` / `+` / `j` at end; the same grow path on history / pickaxe / couple / authors; session + bookmarks persist the extended windows; sample labels on Ownership / Often-with; capped titles; children hops invert the loaded log (then `hash..tip`, then a cached `--all`)
 12. [x] **Session restore for new modes** — pickaxe / couple / authors re-run on reopen; evolve restores origin blame then the stack; hunk strip persists; bookmarks share the snapshot
 13. [x] **File tree sidebar** — `alt+b` / `:tree` docks a lazy tree at the viewed tip; Enter opens history, `b` blames, `/` filters paths; session keeps open + width + path
+14. [x] **Worktree scan** — `W` / `:worktree` lists staged, unstaged, and untracked files (numstat only) and loads one path's patch in the detail pane. `Enter` / `b` open history and blame at HEAD. Read-only: no stage, discard, or commit
 
 Later (when the above feels sticky): branches/tags in the sidebar, timeline strip, export provenance trail, large-repo caching. Keep AI/charts/PR links optional and thin.
 

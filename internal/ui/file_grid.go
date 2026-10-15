@@ -27,9 +27,9 @@ func fileCell(f git.FileChange, col int) string {
 		}
 		return f.Status
 	case fileColAdd:
-		return fmt.Sprintf("%d", f.Additions)
+		return formatFileCount(f.Additions)
 	case fileColDel:
-		return fmt.Sprintf("%d", f.Deletions)
+		return formatFileCount(f.Deletions)
 	case fileColPath:
 		if f.OldPath != "" {
 			return f.Path + " (was " + f.OldPath + ")"
@@ -38,6 +38,13 @@ func fileCell(f git.FileChange, col int) string {
 	default:
 		return ""
 	}
+}
+
+func formatFileCount(n int) string {
+	if n < 0 {
+		return "·"
+	}
+	return fmt.Sprintf("%d", n)
 }
 
 func fileRow(f git.FileChange) []string {

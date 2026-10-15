@@ -82,7 +82,7 @@ func TestExCommandsListedInHelp(t *testing.T) {
 		rows.WriteByte('\n')
 	}
 	body := rows.String()
-	for _, want := range []string{":blame", ":history", ":goto", ":authors", ":branch", ":theme", ":set", ":session", ":refresh", ":more", ":tree"} {
+	for _, want := range []string{":blame", ":history", ":goto", ":authors", ":branch", ":theme", ":set", ":session", ":refresh", ":more", ":tree", ":worktree"} {
 		if !strings.Contains(body, want) {
 			t.Fatalf("help missing %q", want)
 		}

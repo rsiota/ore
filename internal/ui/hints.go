@@ -57,6 +57,8 @@ func (m Model) hintSectionTitles() []string {
 		return []string{"Commit grid", "Navigation", "Global"}
 	case MainFiles:
 		return []string{"Files grid", "Navigation", "Global"}
+	case MainWorktree:
+		return []string{"Worktree (W)", "Navigation", "Global"}
 	case MainHistory:
 		return []string{"History grid", "Navigation", "Global"}
 	case MainBlame:

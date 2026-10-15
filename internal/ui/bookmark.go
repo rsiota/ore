@@ -110,10 +110,10 @@ func (m *Model) jumpBookmark(st session.State) tea.Cmd {
 	case "history":
 		needCommits = false
 	case "blame", "evolve":
-		if strings.EqualFold(st.BlameFrom, "history") {
+		if strings.EqualFold(st.BlameFrom, "history") || strings.EqualFold(st.BlameFrom, "worktree") {
 			needCommits = false
 		}
-	case "pickaxe", "couple", "authors", "commits", "":
+	case "pickaxe", "couple", "authors", "commits", "worktree", "":
 		needCommits = false
 	}
 	if needCommits {

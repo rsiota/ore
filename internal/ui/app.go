@@ -37,6 +37,7 @@ const (
 	MainBlame
 	MainLineEvo
 	MainPickaxe
+	MainWorktree
 )
 
 // Model is the root TUI state.
@@ -85,7 +86,20 @@ type Model struct {
 	historyFilterCol int
 	historySortCol   int
 	historySortDir   SortDir
+	historyFrom      MainView // view to restore on esc (worktree, files, …)
 	loadingHistory   bool
+
+	work           []git.FileChange
+	workCursor     int
+	workOffset     int
+	workCol        int
+	workFilterCol  int
+	workSortCol    int
+	workSortDir    SortDir
+	workFrom       MainView
+	loadingWork    bool
+	workLoadSeq    int
+	workPreferPath string
 
 	blame           []git.BlameLine
 	blamePath       string
@@ -239,6 +253,7 @@ func New(repo *git.Repo) Model {
 		commitCol:       commitColHash,
 		fileSortCol:     -1,
 		historySortCol:  -1,
+		workSortCol:     -1,
 		blameSortCol:    -1,
 		diffMode:        DiffZen,
 		zenContext:      defaultZenContext,
@@ -544,6 +559,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case detailPatchMsg:
 		return m.handleDetailPatch(msg)
+
+	case worktreeLoadedMsg:
+		return m.handleWorktreeLoaded(msg)
 
 	case yankCopiedMsg:
 		if msg.err != nil {
@@ -926,6 +944,8 @@ func (m Model) selectedHash() string {
 		return m.history[idx[m.historyCursor]].Hash
 	case MainFiles:
 		return m.filesCommitHash
+	case MainWorktree:
+		return worktreeDetailHash
 	default:
 		idx := m.commitIndices()
 		if m.cursor < 0 || m.cursor >= len(idx) {
@@ -1126,6 +1146,9 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.chordG = false
 		m.toggleHunkMode()
 		return m, nil
+	case "W":
+		m.chordG = false
+		return m, m.enterWorktree()
 	case "ctrl+r":
 		m.chordG = false
 		return m, m.refresh()
@@ -1188,6 +1211,8 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				m.commitFilterCol = m.commitCol
 			case MainFiles:
 				m.fileFilterCol = m.fileCol
+			case MainWorktree:
+				m.workFilterCol = m.workCol
 			case MainHistory:
 				m.historyFilterCol = m.historyCol
 			case MainBlame:
@@ -1238,6 +1263,10 @@ func (m Model) handleExplorerKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 func (m Model) openRelations() (tea.Model, tea.Cmd) {
 	m.chordG = false
+	if m.main == MainWorktree {
+		m.status = "worktree is not a commit"
+		return m, nil
+	}
 	m.loadingRel = true
 	m.status = "loading relationships…"
 	if m.main == MainBlame {
@@ -1331,8 +1360,11 @@ func (m Model) filterPrompt() string {
 		if col >= 0 && col < len(commitColumns) {
 			return "filter " + commitColumns[col] + ": " + m.filter + "█"
 		}
-	case MainFiles:
+	case MainFiles, MainWorktree:
 		col := m.fileFilterCol
+		if m.main == MainWorktree {
+			col = m.workFilterCol
+		}
 		if col >= 0 && col < len(fileColumns) {
 			return "filter " + fileColumns[col] + ": " + m.filter + "█"
 		}
@@ -1480,6 +1512,27 @@ func (m *Model) refreshStatus() {
 		if m.pickKind == hitListPickaxe && m.pickPath != "" {
 			m.status += " · " + m.pickPath
 		}
+	case MainWorktree:
+		if m.loadingWork && len(m.work) == 0 {
+			m.status = "loading worktree…"
+			return
+		}
+		n := len(m.workIndices())
+		if n == 0 && m.filter == "" {
+			m.status = "worktree clean"
+		} else {
+			m.status = fmt.Sprintf("worktree · %d files", n)
+		}
+		if m.workSortDir != SortNone && m.workSortCol >= 0 && m.workSortCol < len(fileColumns) {
+			m.status += fmt.Sprintf(" · sort %s%s", fileColumns[m.workSortCol], m.workSortDir.Arrow())
+		}
+		if m.filter != "" {
+			col := ""
+			if m.workFilterCol >= 0 && m.workFilterCol < len(fileColumns) {
+				col = fileColumns[m.workFilterCol] + " "
+			}
+			m.status += " · /" + col + m.filter
+		}
 	}
 }
 
@@ -1534,6 +1587,15 @@ func (m Model) goBack() (tea.Model, tea.Cmd) {
 			m.status = fmt.Sprintf("history · %s · %d commits%s", m.historyPath, len(m.history), cappedSuffix(len(m.history), m.effectiveHistoryLimit()))
 			return m, m.reloadDetail()
 		}
+		if m.blameFrom == MainWorktree {
+			m.main = MainWorktree
+			if len(m.work) == 0 {
+				m.status = "loading worktree…"
+				return m, m.loadWorktree()
+			}
+			m.refreshStatus()
+			return m, m.reloadDetail()
+		}
 		m.main = MainFiles
 		if len(m.files) > 0 {
 			m.status = fmt.Sprintf("%d files in %s", len(m.files), shortHash(m.filesCommitHash))
@@ -1543,12 +1605,23 @@ func (m Model) goBack() (tea.Model, tea.Cmd) {
 		m.status = m.commitsWindowText()
 		return m, m.reloadDetail()
 	case MainHistory:
+		from := m.historyFrom
 		m.history = nil
 		m.historyPath = ""
+		m.historyFrom = 0
 		m.focus = FocusMain
 		if m.pickaxeDive && len(m.pickaxe) > 0 && m.pickQuery != "" {
 			m.main = MainPickaxe
 			m.status = m.hitListShortStatus()
+			return m, m.reloadDetail()
+		}
+		if from == MainWorktree {
+			m.main = MainWorktree
+			if len(m.work) == 0 {
+				m.status = "loading worktree…"
+				return m, m.loadWorktree()
+			}
+			m.refreshStatus()
 			return m, m.reloadDetail()
 		}
 		m.main = MainFiles
@@ -1571,6 +1644,14 @@ func (m Model) goBack() (tea.Model, tea.Cmd) {
 		}
 		m.main = MainCommits
 		m.status = m.commitsWindowText()
+		return m, m.reloadDetail()
+	case MainWorktree:
+		m.focus = FocusMain
+		m.main = m.workFrom
+		if m.main == MainWorktree {
+			m.main = MainCommits
+		}
+		m.refreshStatus()
 		return m, m.reloadDetail()
 	default:
 		return m, nil
@@ -1615,6 +1696,8 @@ func (m Model) handleMainKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.handleCommitKeys(msg)
 	case MainFiles:
 		return m.handleFileKeys(msg)
+	case MainWorktree:
+		return m.handleWorkKeys(msg)
 	case MainHistory:
 		return m.handleHistoryKeys(msg)
 	case MainBlame:
@@ -1641,6 +1724,12 @@ func (m Model) gotoMainTop() (tea.Model, tea.Cmd) {
 		}
 		m.fileCursor = 0
 		m.ensureFileVisible()
+	case MainWorktree:
+		if len(m.workIndices()) == 0 {
+			return m, nil
+		}
+		m.workCursor = 0
+		m.ensureWorkVisible()
 	case MainHistory:
 		if len(m.historyIndices()) == 0 {
 			return m, nil
@@ -2601,6 +2690,8 @@ func (m *Model) afterRefreshCmds() tea.Cmd {
 			m.loadingHistory = true
 			cmds = append(cmds, loadHistoryCmd(m.repo, m.historyPath, m.effectiveHistoryLimit()))
 		}
+	case MainWorktree:
+		cmds = append(cmds, m.loadWorktree())
 	case MainBlame:
 		if m.blamePath != "" {
 			idx := m.blameIndices()
@@ -2647,8 +2738,12 @@ func (m *Model) reloadRelationsCmd() tea.Cmd {
 		line := m.blame[idx[m.blameCursor]]
 		return loadLineRelationsCmd(m.repo, m.blamePath, m.blameRev, line)
 	}
+	if m.main == MainWorktree {
+		m.loadingRel = false
+		return nil
+	}
 	hash := m.selectedHash()
-	if hash == "" {
+	if hash == "" || hash == worktreeDetailHash {
 		m.loadingRel = false
 		return nil
 	}
@@ -2884,6 +2979,9 @@ func (m *Model) clampMainCursor() {
 	case MainPickaxe:
 		m.pickCursor = min(m.pickCursor, max(0, len(m.pickaxe)-1))
 		m.ensurePickVisible()
+	case MainWorktree:
+		m.workCursor = min(m.workCursor, max(0, len(m.workIndices())-1))
+		m.ensureWorkVisible()
 	}
 }
 
@@ -3119,6 +3217,8 @@ func (m Model) renderMainPane(width, height int) string {
 	switch m.main {
 	case MainFiles:
 		return m.renderFilesPane(width, height)
+	case MainWorktree:
+		return m.renderWorktreePane(width, height)
 	case MainHistory:
 		return m.renderHistoryPane(width, height)
 	case MainBlame:
@@ -3136,6 +3236,8 @@ func (m Model) mainTitle() string {
 	switch m.main {
 	case MainFiles:
 		return "files"
+	case MainWorktree:
+		return "worktree"
 	case MainHistory:
 		if m.historyCapped() {
 			return fmt.Sprintf("history · %d+", len(m.history))
@@ -3509,7 +3611,11 @@ func (m Model) detailLinesZen(d *git.CommitDetail) []string {
 	if diff := strings.TrimRight(d.Diff, "\n"); diff != "" {
 		out = append(out, zenDiffLines(diff, m.zenContext)...)
 	} else if !m.detailPatchPending {
-		out = append(out, styleMuted.Render(pad+"(no patch)"))
+		note := "(no patch)"
+		if m.main == MainWorktree && len(m.work) == 0 {
+			note = "(clean)"
+		}
+		out = append(out, styleMuted.Render(pad+note))
 	}
 	return out
 }

@@ -52,6 +52,9 @@ func (m *Model) cancelDetailLoad() {
 // reloadDetail schedules a debounced, cancellable header→patch load for the
 // current selection. Rapid cursor motion only pays for the final commit.
 func (m *Model) reloadDetail() tea.Cmd {
+	if m.main == MainWorktree {
+		m.detailExpectHash = ""
+	}
 	hash := m.selectedHash()
 	if m.detailExpectHash != "" {
 		hash = m.detailExpectHash
@@ -74,6 +77,9 @@ func (m *Model) reloadDetail() tea.Cmd {
 
 // reloadDetailNow skips the debounce (explicit jumps / open-files).
 func (m *Model) reloadDetailNow() tea.Cmd {
+	if m.main == MainWorktree {
+		m.detailExpectHash = ""
+	}
 	hash := m.selectedHash()
 	if m.detailExpectHash != "" {
 		hash = m.detailExpectHash
@@ -112,11 +118,18 @@ func (m *Model) detailPathForView() string {
 			return h.Paths[0]
 		}
 		return m.pickPath
+	case MainWorktree:
+		if f, ok := m.selectedWork(); ok {
+			return f.Path
+		}
 	}
 	return ""
 }
 
 func (m *Model) beginDetailLoad() tea.Cmd {
+	if m.main == MainWorktree {
+		return m.beginWorktreeDetail()
+	}
 	hash := m.selectedHash()
 	if m.detailExpectHash != "" {
 		hash = m.detailExpectHash
@@ -161,13 +174,27 @@ func (m *Model) continueDetailPatch(hash, path string) tea.Cmd {
 	snap := *m
 	pending := m.detailPending
 	return func() tea.Msg {
-		diff, err := repo.ShowPatch(ctx, hash, path, unified)
+		var diff string
+		var err error
+		truncated := false
+		if hash == worktreeDetailHash {
+			var f git.FileChange
+			if pending != nil && len(pending.Files) > 0 {
+				f = pending.Files[0]
+			}
+			if f.Path != "" && repo != nil {
+				diff, truncated, err = repo.WorktreePatch(ctx, f, unified)
+			}
+		} else {
+			diff, err = repo.ShowPatch(ctx, hash, path, unified)
+		}
 		if ctx.Err() != nil {
 			return detailPatchMsg{seq: seq, hash: hash, path: path, err: ctx.Err()}
 		}
-		truncated := false
 		if err == nil {
-			diff, truncated = truncateDiff(diff)
+			var again bool
+			diff, again = truncateDiff(diff)
+			truncated = truncated || again
 		}
 		msg := detailPatchMsg{seq: seq, hash: hash, path: path, diff: diff, truncated: truncated, err: err}
 		if err != nil || pending == nil {

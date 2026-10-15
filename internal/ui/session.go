@@ -42,11 +42,7 @@ func (m Model) snapshotSession() session.State {
 		if m.blameCursor >= 0 && m.blameCursor < len(idx) {
 			st.BlameLine = m.blame[idx[m.blameCursor]].Line
 		}
-		if m.blameFrom == MainHistory {
-			st.BlameFrom = "history"
-		} else {
-			st.BlameFrom = "files"
-		}
+		st.BlameFrom = blameFromLabel(m.blameFrom)
 	case MainLineEvo:
 		st.Main = "evolve"
 		st.Path = m.evoOriginPath
@@ -59,10 +55,11 @@ func (m Model) snapshotSession() session.State {
 			st.BlameLine = m.evo[0].Line.Line
 		}
 		st.EvoStep = m.evoCursor
-		if m.blameFrom == MainHistory {
-			st.BlameFrom = "history"
-		} else {
-			st.BlameFrom = "files"
+		st.BlameFrom = blameFromLabel(m.blameFrom)
+	case MainWorktree:
+		st.Main = "worktree"
+		if f, ok := m.selectedWork(); ok {
+			st.Path = f.Path
 		}
 	case MainPickaxe:
 		if h, ok := m.selectedPickaxeHit(); ok {
@@ -115,6 +112,17 @@ func (m Model) snapshotSession() session.State {
 		}
 	}
 	return st
+}
+
+func blameFromLabel(from MainView) string {
+	switch from {
+	case MainHistory:
+		return "history"
+	case MainWorktree:
+		return "worktree"
+	default:
+		return "files"
+	}
 }
 
 func (m Model) sessionCommitHash() string {
@@ -342,6 +350,21 @@ func (m *Model) continueSessionRestore() tea.Cmd {
 			m.restoreAfterHistory = true
 			return wrap(m.requestHistory(st.Path))
 		}
+		if strings.EqualFold(st.BlameFrom, "worktree") {
+			rev := st.BlameRev
+			if rev == "" {
+				rev = "HEAD"
+			}
+			if strings.EqualFold(st.Main, "evolve") {
+				m.restoreAfterEvo = true
+			} else {
+				m.clearSessionRestore()
+				m.status = fmt.Sprintf("restored · blame %s", st.Path)
+			}
+			cmd := m.startBlame(st.Path, rev, MainWorktree)
+			m.blamePreferLine = st.BlameLine
+			return wrap(cmd)
+		}
 		// files → blame stack (evolve continues after blame loads)
 		m.restoreAfterFiles = true
 		m.openFilesPending = true
@@ -350,6 +373,13 @@ func (m *Model) continueSessionRestore() tea.Cmd {
 		return wrap(m.reloadDetailNow())
 	case "pickaxe", "couple", "authors":
 		return wrap(m.startRestorePickaxe(*st))
+	case "worktree":
+		m.workFrom = MainCommits
+		m.main = MainWorktree
+		m.focus = FocusMain
+		m.workPreferPath = st.Path
+		m.status = "loading worktree…"
+		return wrap(m.loadWorktree())
 	default:
 		m.clearSessionRestore()
 		m.refreshStatus()
