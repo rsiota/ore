@@ -16,14 +16,14 @@ Sibling spirit to [creel](https://github.com/rsiota/creel): one fast Go binary, 
 macOS (Homebrew):
 
 ```sh
-brew trust rsiota/tap   # Homebrew 7+: trust the third-party tap
-brew install --cask rsiota/tap/ore
+brew trust rsiota/ore   # Homebrew 7+: trust the third-party tap
+brew install --cask rsiota/ore/ore
 ```
 
 Windows (Scoop):
 
 ```powershell
-scoop bucket add rsiota https://github.com/rsiota/scoop-bucket
+scoop bucket add ore https://github.com/rsiota/scoop-ore
 scoop install ore
 ```
 

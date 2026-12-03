@@ -11,8 +11,8 @@ archives, checksums, and a changelog.
   declared in `.github/workflows/release.yml`).
 - Package-manager publishers are gated on secrets. If a secret is missing,
   GoReleaser skips that publisher and the GitHub release still succeeds.
-- The Homebrew tap is <https://github.com/rsiota/homebrew-tap> and the Scoop
-  bucket is <https://github.com/rsiota/scoop-bucket>.
+- The Homebrew tap is <https://github.com/rsiota/homebrew-ore> and the Scoop
+  bucket is <https://github.com/rsiota/scoop-ore>.
 
 ## Cut a release
 
@@ -54,7 +54,7 @@ for the GitHub release.
 1. Open <https://github.com/settings/personal-access-tokens/new>.
 2. Name it `ore-release-publishers`.
 3. Under **Repository access**, choose **Only select repositories** and select
-   `rsiota/homebrew-tap` and `rsiota/scoop-bucket`.
+   `rsiota/homebrew-ore` and `rsiota/scoop-ore`.
 4. Under **Permissions → Repository permissions**, set **Contents** to
    **Read and write** and leave the rest unset.
 5. Generate the token, then store it as both publisher secrets:
@@ -70,14 +70,14 @@ publisher and the GitHub release still succeeds.
 
 ## Homebrew (configured)
 
-The public tap is <https://github.com/rsiota/homebrew-tap>. Every release
+The public tap is <https://github.com/rsiota/homebrew-ore>. Every release
 publishes `Casks/ore.rb` there when `HOMEBREW_TAP_GITHUB_TOKEN` is set.
 
 Users install with:
 
 ```sh
-brew trust rsiota/tap   # Homebrew 7+: trust the third-party tap
-brew install --cask rsiota/tap/ore
+brew trust rsiota/ore   # Homebrew 7+: trust the third-party tap
+brew install --cask rsiota/ore/ore
 ```
 
 The cask clears the macOS quarantine flag on the downloaded binary in a
@@ -93,13 +93,13 @@ gh secret set HOMEBREW_TAP_GITHUB_TOKEN
 
 ## Scoop (configured)
 
-The public bucket is <https://github.com/rsiota/scoop-bucket>. Every release
+The public bucket is <https://github.com/rsiota/scoop-ore>. Every release
 publishes `bucket/ore.json` there when `SCOOP_BUCKET_GITHUB_TOKEN` is set.
 
 Users install with:
 
 ```powershell
-scoop bucket add rsiota https://github.com/rsiota/scoop-bucket
+scoop bucket add ore https://github.com/rsiota/scoop-ore
 scoop install ore
 ```
 

@@ -77,7 +77,7 @@ homebrew_casks:
       - ore
     repository:
       owner: rsiota
-      name: homebrew-tap
+      name: homebrew-ore
       token: '{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}'
     homepage: https://github.com/rsiota/ore
     description: Keyboard-first Git archaeology TUI
@@ -103,7 +103,7 @@ scoops:
       - ore
     repository:
       owner: rsiota
-      name: scoop-bucket
+      name: scoop-ore
       token: '{{ .Env.SCOOP_BUCKET_GITHUB_TOKEN }}'
     directory: bucket
     homepage: https://github.com/rsiota/ore
