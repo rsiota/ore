@@ -142,6 +142,25 @@ func TestShowHeaderMultilineBody(t *testing.T) {
 	}
 }
 
+func TestParseShowHeaderEmpty(t *testing.T) {
+	// Some git versions emit nothing for a path that does not exist at a
+	// revision. That is an empty detail, not a malformed show.
+	for _, in := range [][]byte{nil, []byte(""), []byte("\n")} {
+		detail, rest, err := parseShowHeader(in)
+		if err != nil {
+			t.Fatalf("parseShowHeader(%q) error = %v", in, err)
+		}
+		if detail.Commit.Hash != "" || len(rest) != 0 {
+			t.Fatalf("parseShowHeader(%q) = %#v, rest %q; want zero detail", in, detail, rest)
+		}
+	}
+
+	// Genuinely malformed non-empty output must still fail.
+	if _, _, err := parseShowHeader([]byte("not a show header")); err == nil {
+		t.Fatal("parseShowHeader(garbage) = nil error, want error")
+	}
+}
+
 func TestOpenNotRepo(t *testing.T) {
 	dir := t.TempDir()
 	_, err := Open(dir)

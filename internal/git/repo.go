@@ -255,6 +255,12 @@ func (r *Repo) show(ctx context.Context, hash, path string, unified int) (Commit
 
 func parseShowHeader(out []byte) (CommitDetail, []byte, error) {
 	var detail CommitDetail
+	// A path-scoped show for a path that does not exist at that revision can
+	// produce no output at all, depending on the git version. Treat that as an
+	// empty detail (the path contributes nothing at this commit).
+	if len(bytes.TrimSpace(out)) == 0 {
+		return detail, nil, nil
+	}
 	end := bytes.Index(out, []byte(recSep))
 	if end < 0 {
 		return detail, nil, fmt.Errorf("unexpected show format: missing record separator")
