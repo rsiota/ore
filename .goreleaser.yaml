@@ -78,7 +78,7 @@ homebrew_casks:
     repository:
       owner: rsiota
       name: homebrew-tap
-      token: '{{ index .Env "HOMEBREW_TAP_GITHUB_TOKEN" }}'
+      token: '{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}'
     homepage: https://github.com/rsiota/ore
     description: Keyboard-first Git archaeology TUI
     license: MIT
@@ -104,7 +104,7 @@ scoops:
     repository:
       owner: rsiota
       name: scoop-bucket
-      token: '{{ index .Env "SCOOP_BUCKET_GITHUB_TOKEN" }}'
+      token: '{{ .Env.SCOOP_BUCKET_GITHUB_TOKEN }}'
     directory: bucket
     homepage: https://github.com/rsiota/ore
     description: Keyboard-first Git archaeology TUI
@@ -126,7 +126,7 @@ aurs:
     commit_author:
       name: Ruben Siota Perez
       email: rsiota@gmail.com
-    private_key: '{{ index .Env "AUR_KEY" }}'
+    private_key: '{{ .Env.AUR_KEY }}'
     git_url: "ssh://aur@aur.archlinux.org/ore-bin.git"
     skip_upload: '{{ if index .Env "AUR_KEY" }}false{{ else }}true{{ end }}'
     package: |-
