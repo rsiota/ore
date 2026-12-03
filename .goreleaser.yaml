@@ -88,6 +88,14 @@ homebrew_casks:
     skip_upload: '{{ if index .Env "HOMEBREW_TAP_GITHUB_TOKEN" }}false{{ else }}true{{ end }}'
     binaries:
       - ore
+    hooks:
+      post:
+        install: |
+          if OS.mac?
+            system_command "/bin/chmod", args: ["u+w", "#{staged_path}/ore"]
+            system_command "/usr/bin/xattr", args: ["-d", "com.apple.quarantine", "#{staged_path}/ore"], must_succeed: false
+            system_command "/bin/chmod", args: ["a-w", "#{staged_path}/ore"]
+          end
 
 scoops:
   - name: ore

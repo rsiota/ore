@@ -9,9 +9,10 @@ archives, checksums, and a changelog.
 - The repository is public at <https://github.com/rsiota/ore>.
 - `GITHUB_TOKEN` is provided by Actions; it needs `contents: write` (already
   declared in `.github/workflows/release.yml`).
-- Optional package-manager publishers are gated on secrets. If a secret is
-  missing, GoReleaser skips that publisher and the GitHub release still
-  succeeds.
+- Package-manager publishers are gated on secrets. If a secret is missing,
+  GoReleaser skips that publisher and the GitHub release still succeeds.
+- The Homebrew tap is <https://github.com/rsiota/homebrew-tap> and the Scoop
+  bucket is <https://github.com/rsiota/scoop-bucket>.
 
 ## Cut a release
 
@@ -44,30 +45,46 @@ ls dist/
 ./dist/ore_*/ore -version
 ```
 
-## Optional: Homebrew
+## Homebrew (configured)
 
-1. Create a public `rsiota/homebrew-tap` repository.
-2. Create a fine-grained personal access token with **Contents: read and write**
-   on that repository.
-3. Add it to this repository as the secret `HOMEBREW_TAP_GITHUB_TOKEN`.
+The public tap is <https://github.com/rsiota/homebrew-tap>. Every release
+publishes `Casks/ore.rb` there when `HOMEBREW_TAP_GITHUB_TOKEN` is set.
 
-The next tag publishes `Casks/ore.rb`; users install with:
+Users install with:
 
 ```sh
+brew trust rsiota/tap   # Homebrew 7+: trust the third-party tap
 brew install --cask rsiota/tap/ore
 ```
 
-## Optional: Scoop
+The cask clears the macOS quarantine flag on the downloaded binary in a
+`postflight` hook. Without it, an unsigned Go binary can hang under Gatekeeper
+instead of starting. The hook only runs on macOS and is harmless elsewhere.
 
-1. Create a public `rsiota/scoop-bucket` repository.
-2. Create a fine-grained token with **Contents: read and write** on it.
-3. Add it as the secret `SCOOP_BUCKET_GITHUB_TOKEN`.
+The release token only needs **Contents: read and write** on the tap repo. To
+rotate it:
+
+```sh
+gh secret set HOMEBREW_TAP_GITHUB_TOKEN
+```
+
+## Scoop (configured)
+
+The public bucket is <https://github.com/rsiota/scoop-bucket>. Every release
+publishes `bucket/ore.json` there when `SCOOP_BUCKET_GITHUB_TOKEN` is set.
 
 Users install with:
 
 ```powershell
 scoop bucket add rsiota https://github.com/rsiota/scoop-bucket
 scoop install ore
+```
+
+The token only needs **Contents: read and write** on the bucket repo. To rotate
+it:
+
+```powershell
+gh secret set SCOOP_BUCKET_GITHUB_TOKEN
 ```
 
 ## Optional: AUR

@@ -13,13 +13,28 @@ Sibling spirit to [creel](https://github.com/rsiota/creel): one fast Go binary, 
 
 ## Install
 
-```sh
-# Go 1.26+ (once a release is tagged)
-go install github.com/rsiota/ore/cmd/ore@latest
+macOS (Homebrew):
 
-# prebuilt binaries for macOS, Linux, and Windows:
-# https://github.com/rsiota/ore/releases/latest
+```sh
+brew trust rsiota/tap   # Homebrew 7+: trust the third-party tap
+brew install --cask rsiota/tap/ore
 ```
+
+Windows (Scoop):
+
+```powershell
+scoop bucket add rsiota https://github.com/rsiota/scoop-bucket
+scoop install ore
+```
+
+Go 1.26+:
+
+```sh
+go install github.com/rsiota/ore/cmd/ore@latest
+```
+
+Prebuilt binaries for macOS, Linux, and Windows are on the
+[releases page](https://github.com/rsiota/ore/releases/latest).
 
 From a clone:
 
