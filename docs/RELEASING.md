@@ -45,6 +45,29 @@ ls dist/
 ./dist/ore_*/ore -version
 ```
 
+## Publisher tokens
+
+Homebrew and Scoop publishing uses a fine-grained personal access token. The
+built-in `GITHUB_TOKEN` cannot write to other repositories, so it is only used
+for the GitHub release.
+
+1. Open <https://github.com/settings/personal-access-tokens/new>.
+2. Name it `ore-release-publishers`.
+3. Under **Repository access**, choose **Only select repositories** and select
+   `rsiota/homebrew-tap` and `rsiota/scoop-bucket`.
+4. Under **Permissions → Repository permissions**, set **Contents** to
+   **Read and write** and leave the rest unset.
+5. Generate the token, then store it as both publisher secrets:
+
+```sh
+gh secret set HOMEBREW_TAP_GITHUB_TOKEN
+gh secret set SCOOP_BUCKET_GITHUB_TOKEN
+```
+
+Paste the same token for both, or create separate tokens if you want to rotate
+the tap and bucket independently. If a secret is missing, GoReleaser skips that
+publisher and the GitHub release still succeeds.
+
 ## Homebrew (configured)
 
 The public tap is <https://github.com/rsiota/homebrew-tap>. Every release
@@ -61,8 +84,8 @@ The cask clears the macOS quarantine flag on the downloaded binary in a
 `postflight_steps` block. Without it, an unsigned Go binary can hang under
 Gatekeeper instead of starting. The steps only run on macOS.
 
-The release token only needs **Contents: read and write** on the tap repo. To
-rotate it:
+To rotate the publisher token, follow [Publisher tokens](#publisher-tokens) and
+set `HOMEBREW_TAP_GITHUB_TOKEN` again:
 
 ```sh
 gh secret set HOMEBREW_TAP_GITHUB_TOKEN
@@ -80,8 +103,8 @@ scoop bucket add rsiota https://github.com/rsiota/scoop-bucket
 scoop install ore
 ```
 
-The token only needs **Contents: read and write** on the bucket repo. To rotate
-it:
+To rotate the publisher token, follow [Publisher tokens](#publisher-tokens) and
+set `SCOOP_BUCKET_GITHUB_TOKEN` again:
 
 ```powershell
 gh secret set SCOOP_BUCKET_GITHUB_TOKEN
