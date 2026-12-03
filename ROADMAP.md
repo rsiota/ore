@@ -109,7 +109,7 @@ Analogous to creel’s FK explorer:
 - [x] Readonly code yank browser (detail + blame code column)
 - [ ] Charts (`M` / `:bar` churn, author frequency) — optional
 - [ ] AI assist (optional, creel `Ctrl+F` shape): explain evolution, summarize range
-- [ ] Packaging (GoReleaser, brew/scoop/AUR) when ready to publish
+- [x] Packaging: GoReleaser + CI + GitHub releases; Homebrew/Scoop/AUR opt-in via secrets ([docs/RELEASING.md](docs/RELEASING.md))
 
 ---
 

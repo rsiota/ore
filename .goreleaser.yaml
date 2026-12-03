@@ -1,0 +1,133 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+version: 2
+
+project_name: ore
+
+before:
+  hooks:
+    - go test ./...
+
+builds:
+  - id: ore
+    main: ./cmd/ore
+    binary: ore
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - darwin
+      - linux
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ignore:
+      # Windows on ARM is not worth a build for v0.x.
+      - goos: windows
+        goarch: arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+      - -X github.com/rsiota/ore/internal/version.Version=v{{ .Version }}
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - id: ore
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else if eq .Arch "arm64" }}arm64
+      {{- else }}{{ .Arch }}{{ end }}
+    wrap_in_directory: true
+    files:
+      - README.md
+      - LICENSE
+      - ROADMAP.md
+      - docs/architecture.md
+      - docs/RELEASING.md
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+changelog:
+  sort: asc
+  use: github
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^ci:"
+      - "^chore:"
+      - "^Merge pull request"
+      - "^Merge branch"
+
+# Publishing to the Homebrew tap, Scoop bucket, and AUR is opt-in: each
+# publisher is skipped when its token/key is absent, so a tag still ships a
+# clean GitHub release. See docs/RELEASING.md for the one-time setup.
+homebrew_casks:
+  - name: ore
+    ids:
+      - ore
+    repository:
+      owner: rsiota
+      name: homebrew-tap
+      token: '{{ index .Env "HOMEBREW_TAP_GITHUB_TOKEN" }}'
+    homepage: https://github.com/rsiota/ore
+    description: Keyboard-first Git archaeology TUI
+    license: MIT
+    commit_author:
+      name: Ruben Siota Perez
+      email: rsiota@gmail.com
+    skip_upload: '{{ if index .Env "HOMEBREW_TAP_GITHUB_TOKEN" }}false{{ else }}true{{ end }}'
+    binaries:
+      - ore
+
+scoops:
+  - name: ore
+    ids:
+      - ore
+    repository:
+      owner: rsiota
+      name: scoop-bucket
+      token: '{{ index .Env "SCOOP_BUCKET_GITHUB_TOKEN" }}'
+    directory: bucket
+    homepage: https://github.com/rsiota/ore
+    description: Keyboard-first Git archaeology TUI
+    license: MIT
+    commit_author:
+      name: Ruben Siota Perez
+      email: rsiota@gmail.com
+    skip_upload: '{{ if index .Env "SCOOP_BUCKET_GITHUB_TOKEN" }}false{{ else }}true{{ end }}'
+
+aurs:
+  - name: ore-bin
+    ids:
+      - ore
+    homepage: https://github.com/rsiota/ore
+    description: Keyboard-first Git archaeology TUI
+    license: MIT
+    maintainers:
+      - Ruben Siota Perez <rsiota@gmail.com>
+    commit_author:
+      name: Ruben Siota Perez
+      email: rsiota@gmail.com
+    private_key: '{{ index .Env "AUR_KEY" }}'
+    git_url: "ssh://aur@aur.archlinux.org/ore-bin.git"
+    skip_upload: '{{ if index .Env "AUR_KEY" }}false{{ else }}true{{ end }}'
+    package: |-
+      install -Dm755 "./ore" "${pkgdir}/usr/bin/ore"
+
+release:
+  github:
+    owner: rsiota
+    name: ore
+  draft: false
+  prerelease: auto
+  name_template: "ore {{ .Version }}"

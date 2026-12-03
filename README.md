@@ -1,16 +1,36 @@
 # ore
 
+[![CI](https://github.com/rsiota/ore/actions/workflows/ci.yml/badge.svg)](https://github.com/rsiota/ore/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/rsiota/ore?display_name=tag)](https://github.com/rsiota/ore/releases/latest)
+[![Go](https://img.shields.io/badge/go-1.26%2B-blue)](go.mod)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 A keyboard-first **Git archaeology** TUI — explore how code got here, not how to stage the next commit.
 
 Sibling spirit to [creel](https://github.com/rsiota/creel): one fast Go binary, vim-native motions, results-grid thinking, relationship navigation. Read-only by design (for now).
 
+![ore demo](docs/demo.gif)
+
+## Install
+
 ```sh
-go install github.com/rsiota/ore/cmd/ore@latest   # once published
-# from a clone:
+# Go 1.26+ (once a release is tagged)
+go install github.com/rsiota/ore/cmd/ore@latest
+
+# prebuilt binaries for macOS, Linux, and Windows:
+# https://github.com/rsiota/ore/releases/latest
+```
+
+From a clone:
+
+```sh
 go run ./cmd/ore                                 # current repo
 go run ./cmd/ore /path/to/repo
 go run ./cmd/ore -C /path/to/repo
 ```
+
+Requires the system `git` on `PATH`. Releases are cut with GoReleaser; see
+[docs/RELEASING.md](docs/RELEASING.md).
 
 **Keys:** `ctrl+p` palette · `alt+b` file tree · `tab` / `shift+tab` cycle panes · `ctrl+h/l` pane left/right · `m` bookmark · `g m` / `ctrl+g` bookmarks · `H` hunks · `W` worktree · `p`/`c`/`u` DAG hops · `+` / `:more` older commits / history / pickaxe · `D` zen/unified diff · `w` wrap · `[`/`]` zen context · `alt+h/l` resize panes · `:` commands · `g r` relations · `?` help · `/` filter · `Enter` open · `b` blame · `f` follow · `F` evolve · `esc` back · `q` quit
 
@@ -33,6 +53,7 @@ Commit grid is columnar (sort + column-scoped `/`). Ex commands (`:blame`, `:his
 | `:evolve` | Line evolution stack for the selected blame line (`F`) |
 | `:history <path>` | Path history with rename follow + “was / moved from” edges |
 | `:goto <hash>` | Jump to commit (prefix match) |
+| `:branch [name]` | View another branch tip (read-only; no checkout) |
 | `:tree` / `:sidebar` | Toggle the file tree sidebar (`alt+b`) |
 | `:hunks` | Toggle the bottom hunk list strip |
 | `:worktree` / `:wt` | Read-only scan of the working tree (staged, unstaged, untracked) |
