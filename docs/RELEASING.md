@@ -58,8 +58,8 @@ brew install --cask rsiota/tap/ore
 ```
 
 The cask clears the macOS quarantine flag on the downloaded binary in a
-`postflight` hook. Without it, an unsigned Go binary can hang under Gatekeeper
-instead of starting. The hook only runs on macOS and is harmless elsewhere.
+`postflight_steps` block. Without it, an unsigned Go binary can hang under
+Gatekeeper instead of starting. The steps only run on macOS.
 
 The release token only needs **Contents: read and write** on the tap repo. To
 rotate it:
