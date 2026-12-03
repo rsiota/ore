@@ -90,11 +90,11 @@ homebrew_casks:
       - ore
     hooks:
       post:
-        install: |
-          if OS.mac?
-            system_command "/bin/chmod", args: ["u+w", "#{staged_path}/ore"]
-            system_command "/usr/bin/xattr", args: ["-d", "com.apple.quarantine", "#{staged_path}/ore"], must_succeed: false
-            system_command "/bin/chmod", args: ["a-w", "#{staged_path}/ore"]
+        install_steps: |
+          on_macos do
+            run "/bin/chmod", args: ["u+w", "{{ .StagedPath }}/ore"]
+            run "/usr/bin/xattr", args: ["-d", "com.apple.quarantine", "{{ .StagedPath }}/ore"], must_succeed: false
+            run "/bin/chmod", args: ["a-w", "{{ .StagedPath }}/ore"]
           end
 
 scoops:
